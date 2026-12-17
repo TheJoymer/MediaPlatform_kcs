@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mariadb:11.4
+    container_name: mediaplatform-kcs-db
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-bookstackapp}
+      MARIADB_USER: ${DB_USERNAME:-bookstack}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:latest
+    container_name: mediaplatform-kcs-bookstack
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Moscow}
+      APP_URL: ${APP_URL:-http://localhost:6875}
+      APP_KEY: ${APP_KEY:?Generate APP_KEY with setup script}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-bookstack}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_DATABASE: ${DB_DATABASE:-bookstackapp}
+    ports:
+      - "${BOOKSTACK_PORT:-6875}:80"
+    volumes:
+      - bookstack_config:/config
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:
+  bookstack_config:

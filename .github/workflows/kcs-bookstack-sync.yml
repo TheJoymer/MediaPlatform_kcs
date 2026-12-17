@@ -1,0 +1,40 @@
+name: KCS - synchronize GitHub Issues with BookStack
+
+on:
+  issues:
+    types: [opened, edited, closed]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: kcs-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync-knowledge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Create or update BookStack article
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          BOOKSTACK_URL: ${{ secrets.BOOKSTACK_URL }}
+          BOOKSTACK_API_ID: ${{ secrets.BOOKSTACK_API_ID }}
+          BOOKSTACK_API_SECRET: ${{ secrets.BOOKSTACK_API_SECRET }}
+          BOOKSTACK_BOOK_ID: ${{ secrets.BOOKSTACK_BOOK_ID }}
+          BOOKSTACK_CHAPTER_ID: ${{ secrets.BOOKSTACK_CHAPTER_ID }}
+        run: npm run sync:issue

@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+!.env.kcs.example
+node_modules/
+.local-bookstack-ids.json
+*.log
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "name": "mediaplatform-kcs-bookstack-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KCS knowledge base automation for MediaPlatform and BookStack",
+  "scripts": {
+    "seed": "node scripts/seed-bookstack.mjs",
+    "sync:issue": "node scripts/sync-issue.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "marked": "^15.0.7",
+    "sanitize-html": "^2.14.0"
+  }
+}
